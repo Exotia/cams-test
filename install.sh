@@ -61,7 +61,7 @@ say "Installing asterope-cam from $repo"
 # 4. Team key
 key=${ASTEROPE_KEY:-$HOME/.ssh/rovers}
 if [[ ! -f $key ]]; then
-  say "Note: no SSH key at $key. Put the team key there (chmod 600) or set ASTEROPE_KEY."
+  say "No SSH key at $key: asterope-cam will ask for the rover password (once per rover computer)."
 else
   chmod 600 "$key"
   # OpenSSH rejects the key ("invalid format") without a final newline.

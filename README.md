@@ -5,7 +5,7 @@ Live view of the Asterope rover cameras (3 on the secondary, the hazard camera o
 ## Requirements
 
 - Nix with flakes. On any distribution (openSUSE, Ubuntu, Arch, ...): install Nix from https://nixos.org/download, then add `experimental-features = nix-command flakes` to `~/.config/nix/nix.conf`.
-- The laptop is on the rover LAN (`192.168.178.0/24`) and has the team SSH key at `~/.ssh/rovers` (or set `ASTEROPE_KEY`).
+- The laptop is on the rover LAN (`192.168.178.0/24`) and either has the team SSH key at `~/.ssh/rovers` (or set `ASTEROPE_KEY`) or knows the rover password: without a key, `asterope-cam` asks for it, once per rover computer (also for `all`).
 
 ## Use
 

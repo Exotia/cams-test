@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Install asterope-cam from this clone on any Linux (openSUSE, Ubuntu, Fedora, Arch, ...).
 # Installs Nix if it is missing, then installs asterope-cam into your user profile.
+# asterope-cam logs in with the rover password (no SSH keys needed).
 # Safe to run again: it replaces the old asterope-cam with the current clone.
 set -euo pipefail
 
@@ -57,15 +58,5 @@ nixf=(nix --extra-experimental-features 'nix-command flakes')
 say "Installing asterope-cam from $repo"
 "${nixf[@]}" profile remove asterope-cam >/dev/null 2>&1 || true
 "${nixf[@]}" profile install "path:$repo"
-
-# 4. Team key
-key=${ASTEROPE_KEY:-$HOME/.ssh/rovers}
-if [[ ! -f $key ]]; then
-  say "No SSH key at $key: asterope-cam will ask for the rover password (once per rover computer)."
-else
-  chmod 600 "$key"
-  # OpenSSH rejects the key ("invalid format") without a final newline.
-  if [[ -n $(tail -c1 "$key") ]]; then echo >> "$key"; say "Added the missing final newline to $key"; fi
-fi
 
 say "Done. Run: asterope-cam all   (open a new terminal first if the command is not found)"

@@ -11,23 +11,27 @@ usage: asterope-cam secondary 0|1|2   one secondary camera (top front, top back,
 environment (optional):
   ASTEROPE_SECONDARY  ssh target of the secondary  (default star@192.168.178.25)
   ASTEROPE_PRIMARY    ssh target of the primary    (default star@192.168.178.26)
-  ASTEROPE_KEY        ssh key                      (default ~/.ssh/rovers if it exists)
 USAGE
   exit 1
 }
 
 SECONDARY=${ASTEROPE_SECONDARY:-star@192.168.178.25}
 PRIMARY=${ASTEROPE_PRIMARY:-star@192.168.178.26}
-KEY=${ASTEROPE_KEY:-$HOME/.ssh/rovers}
-# Without the key ssh asks for the password. One shared connection per host
-# (ControlMaster) means it asks only once per host, also for 'all'.
+# Password login only (no SSH keys, no agent). One shared connection per host
+# (ControlMaster) means it asks once per host per run, also for 'all'.
 ctl_dir=${XDG_RUNTIME_DIR:-/tmp}/asterope-cam-$UID
 [[ -d $ctl_dir ]] || mkdir -m 700 "$ctl_dir"
-ssh_opts=(-o StrictHostKeyChecking=accept-new -o ControlMaster=auto -o "ControlPath=$ctl_dir/%C" -o ControlPersist=60)
-if [[ -f $KEY ]]; then ssh_opts+=(-i "$KEY"); else echo "No SSH key at $KEY, using password login." >&2; fi
+ssh_opts=(-o StrictHostKeyChecking=accept-new -o PubkeyAuthentication=no
+          -o PreferredAuthentications=password
+          -o ControlMaster=auto -o "ControlPath=$ctl_dir/%C" -o ControlPersist=60)
+opened=()
+close_all() { for h in "${opened[@]}"; do ssh "${ssh_opts[@]}" -O exit "$h" 2>/dev/null; done; }
+trap close_all EXIT
+trap 'exit 130' INT TERM
 
 connect() { # open the shared connection first, so a password prompt is not mixed with video
   ssh "${ssh_opts[@]}" -fN "$1" 2> >(grep -v -E 'post-quantum|store now|pq.html' >&2)
+  opened+=("$1")
 }
 
 # gpu output needs the host's GL drivers, which a Nix-built mpv cannot always

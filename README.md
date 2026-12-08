@@ -5,7 +5,7 @@ Live view of the Asterope rover cameras (3 on the secondary, the hazard camera o
 ## Requirements
 
 - Nix with flakes. On any distribution (openSUSE, Ubuntu, Arch, ...): install Nix from https://nixos.org/download, then add `experimental-features = nix-command flakes` to `~/.config/nix/nix.conf`.
-- The laptop is on the rover LAN (`192.168.178.0/24`) and either has the team SSH key at `~/.ssh/rovers` (or set `ASTEROPE_KEY`) or knows the rover password: without a key, `asterope-cam` asks for it, once per rover computer (also for `all`).
+- The laptop is on the rover LAN (`192.168.178.0/24`) and you know the rover password. `asterope-cam` uses password login only (no SSH keys) and asks once per rover computer on every run, also for `all`.
 
 ## Use
 
@@ -29,7 +29,7 @@ git clone git@github.com:Exotia/cams_test.git && cd cams_test
 asterope-cam all
 ```
 
-`install.sh` installs Nix if it is missing (asks for sudo), enables flakes, installs `asterope-cam` into your user profile and checks the team key. Run it again after `git pull` to update.
+`install.sh` installs Nix if it is missing (asks for sudo), enables flakes and installs `asterope-cam` into your user profile. Run it again after `git pull` to update.
 
 ## Install on openSUSE by hand (Leap or Tumbleweed)
 
@@ -43,10 +43,8 @@ sh <(curl -L https://nixos.org/nix/install) --daemon
 mkdir -p ~/.config/nix
 echo 'experimental-features = nix-command flakes' >> ~/.config/nix/nix.conf
 
-# 3. Team key
-cp rovers ~/.ssh/rovers && chmod 600 ~/.ssh/rovers   # needs a trailing newline after END OPENSSH PRIVATE KEY
 
-# 4. Install and run
+# 3. Install and run
 nix profile install git+ssh://git@github.com/Exotia/cams_test
 asterope-cam all
 ```
@@ -61,7 +59,6 @@ If step 1 fails on Tumbleweed with SELinux errors (new Tumbleweed installs use S
 |---|---|
 | `ASTEROPE_SECONDARY` | `star@192.168.178.25` |
 | `ASTEROPE_PRIMARY` | `star@192.168.178.26` |
-| `ASTEROPE_KEY` | `~/.ssh/rovers` |
 
 Stream: 1920×1080, 30 fps, 5 Mbit/s H.264, keyframe every second.
 

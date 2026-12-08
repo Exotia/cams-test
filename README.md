@@ -21,7 +21,17 @@ Install permanently: `nix profile install .` then run `asterope-cam all`.
 
 Close a window to stop that camera on the rover.
 
-## Install on openSUSE (Leap or Tumbleweed)
+## Install from a clone (any Linux)
+
+```sh
+git clone git@github.com:Exotia/cams_test.git && cd cams_test
+./install.sh
+asterope-cam all
+```
+
+`install.sh` installs Nix if it is missing (asks for sudo), enables flakes, installs `asterope-cam` into your user profile and checks the team key. Run it again after `git pull` to update.
+
+## Install on openSUSE by hand (Leap or Tumbleweed)
 
 ```sh
 # 1. Nix (multi-user, needs sudo once)
